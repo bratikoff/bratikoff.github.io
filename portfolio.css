@@ -325,9 +325,9 @@ header::after{background:linear-gradient(transparent 65%,var(--page-bg)),linear-
  .beasts button:first-child canvas{width:min(16vw,76px);height:auto}
  .bestiary .sequences,.bestiary .transport{margin:8px;gap:5px}
 }
-.bestiary .arena::before{content:"";position:absolute;inset:0 0 21%;background:#151c28 url(commercial-district.png) center/cover;border-bottom:2px solid #53637a;z-index:-1}
+.bestiary .arena{background:#242d3e}
 .featured-player .beasts{grid-template-columns:repeat(5,minmax(0,1fr))}
-.featured-player .arena::before{inset:0;background:#242d3e;border:0}
+.featured-player .beasts button[aria-pressed=false]{background:#354653;border-color:#516673}
 @media(max-width:740px){
  .featured-player .beasts button:first-child{grid-row:auto}
  .featured-player .beasts button:first-child canvas{width:38px}

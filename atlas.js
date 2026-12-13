@@ -161,14 +161,16 @@ function showBestiary(grid,index,group,items) {
     canvas.setAttribute('aria-label',title.textContent);
     picks.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
     // Keep the pivot fixed across all actions, including wide attack frames.
-    const visible=beast.frames.filter(f=>f[2]>1);
+    const visible=beast.clips.flatMap(([, , start,count])=>beast.frames.slice(start,start+count)).filter(f=>f[2]>1);
     const minX=Math.min(...visible.map(f=>f[4])), maxX=Math.max(...visible.map(f=>f[4]+f[2]));
     const minY=Math.min(...visible.map(f=>f[5])), maxY=Math.max(...visible.map(f=>f[5]+f[3]));
     const first=visible[0], center=first[4]+first[2]/2, floor=single?maxY:first[5]+first[3];
-    canvas.height=Math.ceil(Math.max(single?(maxY-minY)*1.55:0,(floor-minY+4)/.79,(maxY-floor+3)/.21,(maxX-minX+8)*.72));
+    // Human-sized Katanaut sprites share a pixel scale and baseline.
+    const human=!single && i<4;
+    canvas.height=human?136:Math.ceil(Math.max(single?(maxY-minY)*1.55:0,(floor-minY+4)/.79,(maxY-floor+3)/.21,(maxX-minX+8)*.72));
     canvas.width=Math.ceil(canvas.height/.72);
     left=Math.round(Math.max(maxX-canvas.width+3,Math.min(minX-3,center-canvas.width/2)));
-    top=single?Math.round((minY+maxY-canvas.height)/2):floor-Math.round(canvas.height*.79);
+    top=human?floor-114:single?Math.round((minY+maxY-canvas.height)/2):floor-Math.round(canvas.height*.79);
 
     if(!single)menu.replaceChildren(...beast.clips.map(([ru,en],j)=>new Option(localize(ru,en),j)));
     select(0);
