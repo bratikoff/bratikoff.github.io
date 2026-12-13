@@ -242,4 +242,44 @@ header::after{background:linear-gradient(transparent 65%,var(--page-bg)),linear-
 #works img[src="kat-limbhooker.png"] {transform:translateY(-3%) scale(1.2)}
 @media(max-width:650px){
   #gallery[data-section=fanart] #works {grid-template-columns:1fr}
+}/* Compact skill tree */
+@media(max-width:850px) {
+  .tree-guide {align-items:flex-start;flex-direction:column;gap:8px}
+  .tree {padding:18px 4px;overflow:visible;background-size:auto,auto,24px 24px,24px 24px}
+  .tree .root {margin:0 auto;width:fit-content}
+  .tree .root:before {width:74px;height:74px;background-size:64px}
+  .tree .root span {font-size:14px}
+  .tree .root small {font-size:12px}
+  .tree .links {display:none}
+  .tree .branches {
+    min-width:0;height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    row-gap:42px;padding-top:42px;--wire:3px solid #c7a263;
+  }
+  .tree .branches :is(button,.training) {
+    position:relative;inset:auto;transform:none;width:100%;max-width:none;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding:0;margin:0;gap:4px;min-width:0;
+  }
+  .tree .branches button img,.tree .training i {
+    width:clamp(54px,16vw,76px);height:clamp(54px,16vw,76px);
+    margin:0;padding:2px;box-shadow:3px 3px #090f17;
+  }
+  .tree .branches button span,.tree .training {
+    font:clamp(11px,3.15vw,15px)/1.3 Monocraft,monospace;
+    overflow-wrap:anywhere;text-wrap:balance;
+  }
+  .tree .branches small {font:12px/1.2 system-ui;margin-top:auto}
+  .tree .training .meter {width:70%;max-width:76px}
+  .tree .branches button:before,.tree .training:before {
+    content:'';display:block;position:absolute;left:50%;bottom:100%;height:21px;
+    border-left:var(--wire);transform:translateX(-1.5px);
+  }
+  .tree .branches button:after {
+    content:'';position:absolute;top:-23px;left:50%;width:100%;border-top:var(--wire);
+  }
+  .tree .branches button:is([data-key=models],[data-key=series]):after {display:none}
+  .tree .branches button:is([data-key=maps],[data-key=animation],[data-key=scenery],[data-key=series],[data-key=releases]):before {height:42px}
+  .tree .branches button[data-key=fanart]:after,.tree .training:before {border-style:dashed;border-color:#8495ad;border-width:3px 0 0}
+  .tree .training:before {border-width:0 0 0 3px}
+
 }
