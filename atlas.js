@@ -16,9 +16,7 @@ const sections = {
     ]]
   ],
   animation: [
-    ['x',localize('Избранное','Featured'),[
-      [localize('Боец','Fighter'),'fighter.gif'],[localize('Крыса','Rat'),'export-rat.gif'],[localize('Мертвец','Undead'),'corpse.gif'],
-      [localize('Некромант','Necromancer'),'necromancer-new.gif'],[localize('Казак','Cossack'),'cossack.gif']]],
+    ['x',localize('Избранное','Featured'),featured],
     ['katanaut','Katanaut',katanaut],
 
   ],
@@ -118,9 +116,10 @@ function makeCard([label,file,frames]){
 }
 
 
-function showBestiary(grid,index) {
+function showBestiary(grid,index,group,items) {
+  const single=group==='x', route='#animation/'+group;
   const box=document.createElement('div');
-  box.className='bestiary';
+  box.className=single?'bestiary featured-player':'bestiary';
   box.innerHTML='<div class="beasts"></div><div class="arena"><canvas width="140" height="112"></canvas></div><div class="sequences"></div><div class="transport"></div>';
   grid.replaceChildren(box);
   const [roster,stage,actions,controls]=box.children;
@@ -130,16 +129,16 @@ function showBestiary(grid,index) {
   const progress=document.createElement('input'), counter=document.createElement('span');
   progress.type='range';progress.min=0;progress.setAttribute('aria-label',localize('Кадр','Frame'));
   let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let all=true,frame=0,clip=0,clock,beast,left,top;
-  const sheets=katanaut.map(()=>new Image());
+  let all=false,frame=0,clip=0,clock,beast,left,top;
+  const sheets=items.map(()=>new Image());
   const mode=button(localize('Все подряд','Play all'),()=>{
     all=!all;playing=true;sync();
   });
   const toggle=button('',()=>{playing=!playing;sync()});
   mode.setAttribute('aria-label',localize('Все подряд','Play all'));
   stage.append(title,current);
-  const picks=katanaut.map(({ru,en,sheet,frames,clips},i)=>{
-    const pick=button(localize(ru,en),()=>navigate('animation','katanaut',i+1));
+  const picks=items.map(({ru,en,sheet,frames,clips},i)=>{
+    const pick=button(localize(ru,en),()=>navigate('animation',group,i+1));
     const portrait=document.createElement('canvas');
     portrait.width=portrait.height=64;
     pick.prepend(portrait);roster.append(pick);
@@ -157,7 +156,7 @@ function showBestiary(grid,index) {
     return pick;
   });
   function loadCharacter(i){
-    index=i;beast=katanaut[i];
+    index=i;beast=items[i];
     title.textContent=localize(beast.ru,beast.en);
     canvas.setAttribute('aria-label',title.textContent);
     picks.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
@@ -165,20 +164,20 @@ function showBestiary(grid,index) {
     const visible=beast.frames.filter(f=>f[2]>1);
     const minX=Math.min(...visible.map(f=>f[4])), maxX=Math.max(...visible.map(f=>f[4]+f[2]));
     const minY=Math.min(...visible.map(f=>f[5])), maxY=Math.max(...visible.map(f=>f[5]+f[3]));
-    const first=visible[0], center=first[4]+first[2]/2, floor=first[5]+first[3];
-    canvas.height=Math.ceil(Math.max((floor-minY+4)/.79,(maxY-floor+3)/.21,(maxX-minX+8)*.72));
+    const first=visible[0], center=first[4]+first[2]/2, floor=single?maxY:first[5]+first[3];
+    canvas.height=Math.ceil(Math.max(single?(maxY-minY)*1.55:0,(floor-minY+4)/.79,(maxY-floor+3)/.21,(maxX-minX+8)*.72));
     canvas.width=Math.ceil(canvas.height/.72);
     left=Math.round(Math.max(maxX-canvas.width+3,Math.min(minX-3,center-canvas.width/2)));
-    top=floor-Math.round(canvas.height*.79);
+    top=single?Math.round((minY+maxY-canvas.height)/2):floor-Math.round(canvas.height*.79);
 
-    menu.replaceChildren(...beast.clips.map(([ru,en],j)=>new Option(localize(ru,en),j)));
+    if(!single)menu.replaceChildren(...beast.clips.map(([ru,en],j)=>new Option(localize(ru,en),j)));
     select(0);
   }
   function select(i){
     clip=i;frame=0;
-    menu.selectedIndex=i;
+    menu.selectedIndex=single?index:i;
     const [ru,en,,count]=beast.clips[i];
-    current.textContent=localize(ru,en);
+    current.textContent=single?'0'+(index+1)+' / 0'+items.length:localize(ru,en);
     progress.max=count-1;
     sync();
   }
@@ -187,9 +186,9 @@ function showBestiary(grid,index) {
     frame=(frame+1)%beast.clips[clip][3];
     if(all && frame===0){
       if(clip+1<beast.clips.length)return select(clip+1);
-      const next=(index+1)%katanaut.length;
-      if(location.hash.startsWith('#animation/katanaut')){
-        history.replaceState(null,'','#animation/katanaut/'+(next+1));
+      const next=(index+1)%items.length;
+      if(location.hash.startsWith(route)){
+        history.replaceState(null,'',route+'/'+(next+1));
         languageLink.hash=location.hash;
       }
       return loadCharacter(next);
@@ -226,12 +225,19 @@ function showBestiary(grid,index) {
   controls.append(progress,step(-1,localize('Предыдущий кадр','Previous frame')),toggle,step(1,localize('Следующий кадр','Next frame')),counter);
   const menu=document.createElement('select');
   menu.setAttribute('aria-label',localize('Движение','Action'));
-  function manual(i){all=false;select(i)}
+  if(single){
+    menu.setAttribute('aria-label',localize('Персонаж','Character'));
+    items.forEach(({ru,en},i)=>menu.add(new Option(localize(ru,en),i)));
+  }
+  function manual(i){
+    if(single)return navigate('animation',group,i+1);
+    all=false;select(i);
+  }
   menu.onchange=()=>manual(menu.selectedIndex);
   actions.append(mode,menu);
   for(const delta of [-1,1]){
     const label=delta<0?localize('← Назад','← Previous'):localize('Далее →','Next →');
-    actions.append(button(label,()=>manual((clip+delta+beast.clips.length)%beast.clips.length)));
+    actions.append(button(label,()=>manual(single?(index+delta+items.length)%items.length:(clip+delta+beast.clips.length)%beast.clips.length)));
   }
   loadCharacter(index);
 }
@@ -287,9 +293,9 @@ function restore(){
   timers.forEach(clearInterval);
   timers.clear();
   const grid=byId('works');
-  if(key==='animation' && id==='katanaut'){
+  if(key==='animation'){
     const entering=!grid.querySelector('.bestiary');
-    showBestiary(grid,index);
+    showBestiary(grid,index,id,works);
     if(entering) byId('gallery').scrollIntoView({block:'start'});
     return;
   }

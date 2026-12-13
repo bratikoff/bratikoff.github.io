@@ -296,19 +296,19 @@ header::after{background:linear-gradient(transparent 65%,var(--page-bg)),linear-
 .bestiary button,.bestiary select{background:#1b2433;color:#f6eee1;border:1px solid #465570;font:15px system-ui;min-height:42px;padding:5px;cursor:pointer}
 .bestiary button:hover,.bestiary button:focus-visible{border-color:var(--gold)}
 .bestiary .beasts{display:grid;grid-template-columns:repeat(7,1fr);grid-column:1/-1;gap:6px;padding:10px}
-.beasts button{display:grid;justify-items:center;align-content:start;gap:5px;background:linear-gradient(#28364d,#161e2d);font:12px/1.35 Monocraft,monospace;overflow-wrap:anywhere}
+.beasts button{display:grid;justify-items:center;align-content:center;gap:6px;padding:12px 4px 8px;background:#202a3a;font:12px/1.35 Monocraft,monospace;overflow-wrap:anywhere}
 .beasts canvas{width:54px;height:54px;image-rendering:pixelated}
-.beasts button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:linear-gradient(#604732,#251f1e);box-shadow:inset 0 -3px var(--gold)}
-.bestiary .arena{grid-area:2/1/4/2;position:relative;align-self:stretch;display:grid;place-items:center;overflow:hidden;background:linear-gradient(transparent 78%,#86cfc6 78%,#263549 79%,#0d131e 96%),radial-gradient(ellipse at 50% 56%,#829eb49c,#10182650 59%,#060b15bd),url(commercial-district.png) center/cover}
-.arena canvas{display:block;width:100%;image-rendering:pixelated;filter:drop-shadow(0 3px 2px #05081166)}
+.beasts button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#362e25;box-shadow:inset 0 -3px var(--gold)}
+.bestiary .arena{grid-area:2/1/4/2;position:relative;align-self:stretch;display:grid;place-items:center;overflow:hidden;background:#141a26;isolation:isolate}
+.arena canvas{display:block;width:100%;image-rendering:pixelated;position:relative}
 .arena strong,.arena span{position:absolute;left:5%;font:clamp(12px,1.5vw,18px) Monocraft,monospace;text-shadow:2px 2px #070d18}
 .arena strong{top:6%;color:var(--gold)}
-.arena span{bottom:7%;color:#96e2dc}
+.arena span{bottom:7%;color:#c3d1e4}
 .bestiary .sequences,.bestiary .transport{display:grid;gap:8px;margin:14px 7%;grid-template-columns:repeat(2,minmax(0,1fr));align-self:end}
 .sequences select,.sequences button:first-child,.transport span,.transport input{grid-column:1/-1;width:100%;min-width:0}
 .sequences button:first-child{font:14px Monocraft,monospace}
-.sequences button:first-child:before{content:'◇ ';color:#88d5cb}
-.sequences button[aria-pressed=true]{color:#102328;background:#88d5cb;border-color:#a6eee3}
+.sequences button:first-child:before{content:'◇ ';color:var(--gold)}
+.sequences button[aria-pressed=true]{color:var(--page-bg);background:var(--gold);border-color:var(--gold)}
 .sequences button[aria-pressed=true]:before{content:'◆ ';color:inherit}
 .sequences select{color:var(--gold);padding:8px;font-size:16px}
 .bestiary .transport{align-self:start;grid-template-columns:44px 1fr 44px;text-align:center;color:#b1c2d7;font:14px system-ui;font-variant-numeric:tabular-nums}
@@ -319,9 +319,17 @@ header::after{background:linear-gradient(transparent 65%,var(--page-bg)),linear-
  .bestiary{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
  .bestiary .arena{grid-area:auto}
  .bestiary .beasts{grid-template-columns:repeat(4,1fr);padding:6px;gap:4px}
- .beasts button{font:600 clamp(9px,2.85vw,13px)/1.2 system-ui;padding:3px 1px;gap:2px;min-width:0}
+ .beasts button{font:600 clamp(9px,2.85vw,13px)/1.2 system-ui;padding:7px 1px 5px;gap:3px;min-width:0}
  .beasts canvas{width:38px;height:38px}
  .beasts button:first-child{grid-row:span 2;align-content:center}
  .beasts button:first-child canvas{width:min(16vw,76px);height:auto}
  .bestiary .sequences,.bestiary .transport{margin:8px;gap:5px}
+}
+.bestiary .arena::before{content:"";position:absolute;inset:0 0 21%;background:#151c28 url(commercial-district.png) center/cover;border-bottom:2px solid #53637a;z-index:-1}
+.featured-player .beasts{grid-template-columns:repeat(5,minmax(0,1fr))}
+.featured-player .arena::before{inset:0;background:#242d3e;border:0}
+@media(max-width:740px){
+ .featured-player .beasts button:first-child{grid-row:auto}
+ .featured-player .beasts button:first-child canvas{width:38px}
+ .featured-player .beasts button{font-size:clamp(9px,2.4vw,12px);hyphens:auto}
 }
