@@ -291,3 +291,24 @@ header::after{background:linear-gradient(transparent 65%,var(--page-bg)),linear-
   .tree .training:before {height:12px;border-left:3px dashed #8495ad}
 
 }
+
+.bestiary{width:100%;grid-column:1/-1;background:#111621;border:1px solid #495369;display:grid;grid-template-columns: minmax(0,1.65fr) minmax(265px,1fr);align-items:center;min-width:0}
+.bestiary .arena{grid-area:1/1/4/2;background:linear-gradient(transparent 76%,#101521 77%),radial-gradient(ellipse at 50% 62%,#43536a,#192333 65%,#131926);border-right:1px solid #495369}
+.bestiary canvas{width:100%;display:block;image-rendering:pixelated}
+.bestiary :is(.beasts,.sequences,.transport){display:grid;gap:8px;margin:12px 18px}
+.bestiary .sequences{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bestiary button{background:#1b2433;color:#f6eee1;border:1px solid #52617a;font:16px/1.2 system-ui;min-height:44px;padding:6px;cursor:pointer}
+.bestiary button:hover,.bestiary button:focus-visible{border-color:var(--gold)}
+.bestiary button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#30291f}
+.bestiary .beasts button{font:14px/1.4 Monocraft,monospace;text-align:left;padding-left:12px}
+.bestiary .beasts button[aria-pressed=true]{box-shadow:inset 4px 0 var(--gold)}
+.bestiary .transport{grid-template-columns:44px 1fr 44px;text-align:center;color:#adbed1;font:14px system-ui;font-variant-numeric:tabular-nums}
+.bestiary .transport span{grid-column:1/-1}
+.bestiary .transport button:first-child,.bestiary .transport button:last-of-type{font-size:24px}
+@media(max-width:740px){
+ .bestiary{grid-template-columns:minmax(0,1fr)}
+ .bestiary .arena{grid-area:auto;border:0}
+ .bestiary .beasts{grid-template-columns:1fr 1.5fr}
+ .bestiary .beasts button{font-size:12px}
+ .bestiary :is(.beasts,.sequences,.transport){margin:8px}
+}

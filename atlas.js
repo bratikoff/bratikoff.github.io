@@ -116,8 +116,69 @@ function makeCard([label,file,frames]){
   return card;
 }
 
+
+const bestiary = [
+  {name:localize('Зомби','Zombie'), sheet:'drag-frames.png', w:140,h:125,
+    clips:[[localize('Покой','Idle'),0,6,150],[localize('Ходьба','Walk'),6,10,110],[localize('Атака','Attack'),16,10,90],[localize('Смерть','Death'),26,10,90]]},
+  {name:localize('Зомби в скафандре','Spacesuit zombie'),sheet:'zombie-frames.png',w:90,h:103,
+    clips:[[localize('Бег','Run'),0,10,90],[localize('Атака 1','Attack 1'),10,10,90],[localize('Атака 2','Attack 2'),20,10,90],[localize('Смерть','Death'),30,19,90]]}
+];
+function showBestiary(grid,index) {
+  const box=document.createElement('div');
+  box.className='bestiary';
+  box.innerHTML='<div class="beasts"></div><div class="arena"><canvas width="140" height="112"></canvas></div><div class="sequences"></div><div class="transport"></div>';
+  grid.replaceChildren(box);
+  const [roster,stage,actions,controls]=box.children;
+  const canvas=stage.firstChild, ctx=canvas.getContext('2d');
+  const beast=bestiary[index], sheet=new Image();
+  canvas.setAttribute('aria-label',beast.name);
+  bestiary.forEach(({name},i)=>{
+    const pick=button(name,()=>navigate('animation','bestiary',i+1));
+    pick.setAttribute('aria-pressed',String(i===index));
+    roster.append(pick);
+  });
+  const counter=document.createElement('span');
+  let frame=0, clip=0, clock, playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const toggle=button('',()=>{playing=!playing;sync()});
+  function draw(){
+    const [,start,count]=beast.clips[clip], n=start+frame;
+    ctx.clearRect(0,0,140,112);
+    if(sheet.naturalWidth) ctx.drawImage(sheet,n%7*beast.w,Math.floor(n/7)*beast.h,beast.w,beast.h,(140-beast.w)/2,index===0?-8:3,beast.w,beast.h);
+    counter.textContent=localize('Кадр ','Frame ')+(frame+1)+' / '+count;
+  }
+  function advance(delta){
+    const count=beast.clips[clip][2];
+    frame=(frame+count+delta)%count;
+    draw();
+  }
+  function sync(){
+    clearInterval(clock);timers.delete(clock);
+    toggle.textContent=playing?localize('Пауза','Pause'):localize('Старт','Play');
+    if(playing && sheet.naturalWidth){
+      clock=setInterval(()=>advance(1),beast.clips[clip][3]);
+      timers.add(clock);
+    }
+    draw();
+  }
+  function step(delta,label){
+    const b=button(delta<0?'‹':'›',()=>{playing=false;advance(delta);sync()});
+    b.setAttribute('aria-label',label);
+    return b;
+  }
+  controls.append(step(-1,localize('Предыдущий кадр','Previous frame')),toggle,step(1,localize('Следующий кадр','Next frame')),counter);
+  function select(i){
+    clip=i;frame=0;
+    Array.from(actions.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    sync();
+  }
+  beast.clips.forEach(([name],i)=>actions.append(button(name,()=>select(i))));
+  sheet.onload=()=>{if(box.isConnected)sync()};
+  sheet.src=beast.sheet;
+  select(0);
+}
+
 function navigate(key,project,index){
-  const hash='#'+[key,project].join('/');
+  const hash='#'+[key,project].join('/')+(index?'/'+index:'');
   if(location.hash!==hash) history.pushState(null,'',hash);
   restore();
 }
@@ -140,7 +201,7 @@ function restore(){
     return;
   }
   const key=route;
-  const projects=sections[key];
+  const projects=key==='animation' ? [...sections[key],['bestiary',localize('Бестиарий Katanaut','Katanaut Bestiary'),bestiary]] : sections[key];
   const [id,title,works]=projects.find(project=>project[0]===slug)||projects[0];
   const requested=Number(position)-1;
   const index=Number.isInteger(requested)&&requested>=0&&requested<works.length?requested:0;
@@ -162,6 +223,12 @@ function restore(){
   timers.forEach(clearInterval);
   timers.clear();
   const grid=byId('works');
+  if(id==='bestiary'){
+    const entering=!grid.querySelector('.bestiary');
+    showBestiary(grid,index);
+    if(entering) byId('gallery').scrollIntoView({block:'start'});
+    return;
+  }
   grid.replaceChildren(...works.map(makeCard));
   if(!works.length) grid.textContent=localize('В этом разделе пока нет работ.','No artwork in this section yet.');
   if(position && Number(position)===index+1) grid.children[index]?.scrollIntoView({block:'center'});
