@@ -20,7 +20,7 @@ const sections = {
       [localize('Боец','Fighter'),'fighter.gif'],[localize('Крыса','Rat'),'export-rat.gif'],[localize('Мертвец','Undead'),'corpse.gif'],
       [localize('Некромант','Necromancer'),'necromancer-new.gif'],[localize('Казак','Cossack'),'cossack.gif']]],
     ['katanaut','Katanaut',katanaut],
-    ['gifs','Katanaut GIF',[[localize('Самурай — 2','Samurai — 2'),'samurai-b.gif'],[localize('Зомби','Zombie'),'drag.gif'],[localize('Самурай — 1','Samurai — 1'),'samurai-a.gif'],[localize('Зомби в скафандре','Zombie in a spacesuit'),'zombie.gif'],[localize('Бегущий враг','Running enemy'),'kat-motion-5.webp']]]
+
   ],
   scenery: [
     ['landscapes',localize('Избранное','Featured'),[[localize('Лагерь на берегу озера','Lakeside camp'),'camp.png'],[localize('Город под облаками','City beneath the clouds'),'city-training.png'],[localize('Дом в лесу','House in the woods'),'hut.png']]],
@@ -125,76 +125,115 @@ function showBestiary(grid,index) {
   grid.replaceChildren(box);
   const [roster,stage,actions,controls]=box.children;
   const canvas=stage.firstChild, ctx=canvas.getContext('2d');
-  const beast=katanaut[index], sheet=new Image();
-  canvas.setAttribute('aria-label',localize(beast.ru,beast.en));
-  katanaut.forEach(({ru,en},i)=>{
-    const name=localize(ru,en);
-    const pick=button(name,()=>navigate('animation','katanaut',i+1));
-    pick.setAttribute('aria-pressed',String(i===index));
-    roster.append(pick);
+
+  const title=document.createElement('strong'), current=document.createElement('span');
+  const progress=document.createElement('input'), counter=document.createElement('span');
+  progress.type='range';progress.min=0;progress.setAttribute('aria-label',localize('Кадр','Frame'));
+  let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let all=true,frame=0,clip=0,clock,beast,left,top;
+  const sheets=katanaut.map(()=>new Image());
+  const mode=button(localize('Все подряд','Play all'),()=>{
+    all=!all;playing=true;sync();
   });
-  // Keep the pivot fixed across all actions, including wide attack frames.
-  const visible=beast.frames.filter(f=>f[2]>1);
-  const minX=Math.min(...visible.map(f=>f[4])), maxX=Math.max(...visible.map(f=>f[4]+f[2]));
-  const minY=Math.min(...visible.map(f=>f[5])), maxY=Math.max(...visible.map(f=>f[5]+f[3]));
-  const first=visible[0], center=first[4]+first[2]/2, floor=first[5]+first[3];
-  canvas.height=Math.ceil(Math.max((floor-minY+4)/.79,(maxY-floor+3)/.21,(maxX-minX+8)*.72));
-  canvas.width=Math.ceil(canvas.height/.72);
-  const left=Math.round(Math.max(maxX-canvas.width+3,Math.min(minX-3,center-canvas.width/2)));
-  const top=floor-Math.round(canvas.height*.79);
-  const counter=document.createElement('span');
-  let frame=0, clip=0, clock, playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   const toggle=button('',()=>{playing=!playing;sync()});
-  function draw(){
-    const [,,start,count]=beast.clips[clip], n=start+frame;
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    const [x,y,w,h,dx,dy]=beast.frames[n];
-    if(sheet.naturalWidth) ctx.drawImage(sheet,x,y,w,h,dx-left,dy-top,w,h);
-    counter.textContent=localize('Кадр ','Frame ')+(frame+1)+' / '+count;
+  mode.setAttribute('aria-label',localize('Все подряд','Play all'));
+  stage.append(title,current);
+  const picks=katanaut.map(({ru,en,sheet,frames,clips},i)=>{
+    const pick=button(localize(ru,en),()=>navigate('animation','katanaut',i+1));
+    const portrait=document.createElement('canvas');
+    portrait.width=portrait.height=64;
+    pick.prepend(portrait);roster.append(pick);
+    const img=sheets[i];
+    img.onload=()=>{
+      if(!box.isConnected)return;
+      const [x,y,w,h]=frames[clips[0][2]];
+      const size=Math.max(w,h);
+      const p=portrait.getContext('2d');
+      p.imageSmoothingEnabled=false;
+      p.drawImage(img,x,y,w,h,(64-w*64/size)/2,(64-h*64/size)/2,w*64/size,h*64/size);
+      if(i===index)sync();
+    };
+    img.src=sheet;
+    return pick;
+  });
+  function loadCharacter(i){
+    index=i;beast=katanaut[i];
+    title.textContent=localize(beast.ru,beast.en);
+    canvas.setAttribute('aria-label',title.textContent);
+    picks.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+    // Keep the pivot fixed across all actions, including wide attack frames.
+    const visible=beast.frames.filter(f=>f[2]>1);
+    const minX=Math.min(...visible.map(f=>f[4])), maxX=Math.max(...visible.map(f=>f[4]+f[2]));
+    const minY=Math.min(...visible.map(f=>f[5])), maxY=Math.max(...visible.map(f=>f[5]+f[3]));
+    const first=visible[0], center=first[4]+first[2]/2, floor=first[5]+first[3];
+    canvas.height=Math.ceil(Math.max((floor-minY+4)/.79,(maxY-floor+3)/.21,(maxX-minX+8)*.72));
+    canvas.width=Math.ceil(canvas.height/.72);
+    left=Math.round(Math.max(maxX-canvas.width+3,Math.min(minX-3,center-canvas.width/2)));
+    top=floor-Math.round(canvas.height*.79);
+
+    menu.replaceChildren(...beast.clips.map(([ru,en],j)=>new Option(localize(ru,en),j)));
+    select(0);
   }
-  function advance(delta){
-    const count=beast.clips[clip][3];
-    frame=(frame+count+delta)%count;
-    draw();
+  function select(i){
+    clip=i;frame=0;
+    menu.selectedIndex=i;
+    const [ru,en,,count]=beast.clips[i];
+    current.textContent=localize(ru,en);
+    progress.max=count-1;
+    sync();
+  }
+  function tick(){
+    if(!box.isConnected)return;
+    frame=(frame+1)%beast.clips[clip][3];
+    if(all && frame===0){
+      if(clip+1<beast.clips.length)return select(clip+1);
+      const next=(index+1)%katanaut.length;
+      if(location.hash.startsWith('#animation/katanaut')){
+        history.replaceState(null,'','#animation/katanaut/'+(next+1));
+        languageLink.hash=location.hash;
+      }
+      return loadCharacter(next);
+    }
+    sync();
   }
   function sync(){
     clearTimeout(clock);timers.delete(clock);
-    clock=null;
-    toggle.textContent=playing?localize('Пауза','Pause'):localize('Старт','Play');
-    if(playing && sheet.naturalWidth && beast.clips[clip][3]>1){
-      const duration=beast.frames[beast.clips[clip][2]+frame][6];
-      clock=setTimeout(()=>{frame=(frame+1)%beast.clips[clip][3];sync()},duration);
+    const [,,start,count]=beast.clips[clip];
+    const [x,y,w,h,dx,dy,ms]=beast.frames[start+frame];
+    const sheet=sheets[index];
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(sheet.naturalWidth)ctx.drawImage(sheet,x,y,w,h,dx-left,dy-top,w,h);
+    mode.setAttribute('aria-pressed',String(all));
+    toggle.textContent=playing?localize('Ⅱ  Пауза','Ⅱ  Pause'):localize('▶  Старт','▶  Play');
+    counter.textContent=localize('Кадр ','Frame ')+(frame+1)+' / '+count;
+    progress.value=frame;
+    progress.style.setProperty('--pos',(frame/(count-1)*100)+'%');
+    if(playing && sheet.naturalWidth){
+      clock=setTimeout(tick,ms);
       timers.add(clock);
     }
-    draw();
   }
   function step(delta,label){
-    const b=button(delta<0?'‹':'›',()=>{playing=false;advance(delta);sync()});
+    const b=button(delta<0?'‹':'›',()=>{
+      playing=false;
+      const count=beast.clips[clip][3];
+      frame=(frame+count+delta)%count;sync();
+    });
     b.setAttribute('aria-label',label);
     return b;
   }
-  controls.append(step(-1,localize('Предыдущий кадр','Previous frame')),toggle,step(1,localize('Следующий кадр','Next frame')),counter);
-  function select(i){
-    clip=i;frame=0;
-    controls.hidden=beast.clips[i][3]===1;
-    if(menu) menu.selectedIndex=i;
-    else Array.from(actions.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-    sync();
+  progress.oninput=()=>{playing=false;frame=Number(progress.value);sync()};
+  controls.append(progress,step(-1,localize('Предыдущий кадр','Previous frame')),toggle,step(1,localize('Следующий кадр','Next frame')),counter);
+  const menu=document.createElement('select');
+  menu.setAttribute('aria-label',localize('Движение','Action'));
+  function manual(i){all=false;select(i)}
+  menu.onchange=()=>manual(menu.selectedIndex);
+  actions.append(mode,menu);
+  for(const delta of [-1,1]){
+    const label=delta<0?localize('← Назад','← Previous'):localize('Далее →','Next →');
+    actions.append(button(label,()=>manual((clip+delta+beast.clips.length)%beast.clips.length)));
   }
-  const menu=beast.clips.length>6?document.createElement('select'):null;
-  if(menu){
-    menu.setAttribute('aria-label',localize('Движение','Action'));
-    beast.clips.forEach(([ru,en],i)=>menu.add(new Option(localize(ru,en),i)));
-    menu.onchange=()=>select(menu.selectedIndex);
-    actions.append(menu);
-    for(const delta of [-1,1]){
-      const label=delta<0?localize('← Назад','← Previous'):localize('Далее →','Next →');
-      actions.append(button(label,()=>select((clip+delta+beast.clips.length)%beast.clips.length)));
-    }
-  }else beast.clips.forEach(([ru,en],i)=>actions.append(button(localize(ru,en),()=>select(i))));
-  sheet.onload=()=>{if(box.isConnected)sync()};
-  sheet.src=beast.sheet;
-  select(index===0?6:0);
+  loadCharacter(index);
 }
 
 function navigate(key,project,index){
@@ -203,6 +242,7 @@ function navigate(key,project,index){
   restore();
 }
 function restore(){
+  if(location.hash==='#animation/gifs') history.replaceState(null,'','#animation/katanaut');
   if(location.hash.startsWith('#animation/bestiary')){
     const num=location.hash.split('/')[2]==='2'?3:2;
     history.replaceState(null,'','#animation/katanaut/'+num);
