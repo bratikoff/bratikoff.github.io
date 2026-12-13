@@ -279,7 +279,15 @@ header::after{background:linear-gradient(transparent 65%,var(--page-bg)),linear-
   }
   .tree .branches button:is([data-key=models],[data-key=series]):after {display:none}
   .tree .branches button:is([data-key=maps],[data-key=animation],[data-key=scenery],[data-key=series],[data-key=releases]):before {height:42px}
-  .tree .branches button[data-key=fanart]:after,.tree .training:before {border-style:dashed;border-color:#8495ad;border-width:3px 0 0}
-  .tree .training:before {border-width:0 0 0 3px}
+  /* Separate the two elbows in the 42px gap between rows. */
+  .tree .branches button:is([data-key=releases],[data-key=fanart]):after {
+    left:calc(50% - 1.5px);width:calc(100% + 3px);box-sizing:border-box;
+    border-right:var(--wire);border-top:0;border-bottom:var(--wire);
+    top:-42px;pointer-events:none;
+  }
+  .tree .branches button[data-key=releases]:after {height:15px}
+  .tree .branches button[data-key=fanart]:after {height:30px}
+  .tree .branches button[data-key=fanart]:before {height:14px}
+  .tree .training:before {height:12px;border-left:3px dashed #8495ad}
 
 }
