@@ -19,7 +19,8 @@ const sections = {
     ['x',localize('Избранное','Featured'),[
       [localize('Боец','Fighter'),'fighter.gif'],[localize('Крыса','Rat'),'export-rat.gif'],[localize('Мертвец','Undead'),'corpse.gif'],
       [localize('Некромант','Necromancer'),'necromancer-new.gif'],[localize('Казак','Cossack'),'cossack.gif']]],
-    ['katanaut','Katanaut',[[localize('Самурай — 2','Samurai — 2'),'samurai-b.gif'],[localize('Зомби','Zombie'),'drag.gif'],[localize('Самурай — 1','Samurai — 1'),'samurai-a.gif'],[localize('Зомби в скафандре','Zombie in a spacesuit'),'zombie.gif'],[localize('Бегущий враг','Running enemy'),'kat-motion-5.webp']]]
+    ['katanaut','Katanaut',katanaut],
+    ['gifs','Katanaut GIF',[[localize('Самурай — 2','Samurai — 2'),'samurai-b.gif'],[localize('Зомби','Zombie'),'drag.gif'],[localize('Самурай — 1','Samurai — 1'),'samurai-a.gif'],[localize('Зомби в скафандре','Zombie in a spacesuit'),'zombie.gif'],[localize('Бегущий враг','Running enemy'),'kat-motion-5.webp']]]
   ],
   scenery: [
     ['landscapes',localize('Избранное','Featured'),[[localize('Лагерь на берегу озера','Lakeside camp'),'camp.png'],[localize('Город под облаками','City beneath the clouds'),'city-training.png'],[localize('Дом в лесу','House in the woods'),'hut.png']]],
@@ -117,12 +118,6 @@ function makeCard([label,file,frames]){
 }
 
 
-const bestiary = [
-  {name:localize('Зомби','Zombie'), sheet:'drag-frames.png', w:140,h:125,
-    clips:[[localize('Покой','Idle'),0,6,150],[localize('Ходьба','Walk'),6,10,110],[localize('Атака','Attack'),16,10,90],[localize('Смерть','Death'),26,10,90]]},
-  {name:localize('Зомби в скафандре','Spacesuit zombie'),sheet:'zombie-frames.png',w:90,h:103,
-    clips:[[localize('Бег','Run'),0,10,90],[localize('Атака 1','Attack 1'),10,10,90],[localize('Атака 2','Attack 2'),20,10,90],[localize('Смерть','Death'),30,19,90]]}
-];
 function showBestiary(grid,index) {
   const box=document.createElement('div');
   box.className='bestiary';
@@ -130,32 +125,45 @@ function showBestiary(grid,index) {
   grid.replaceChildren(box);
   const [roster,stage,actions,controls]=box.children;
   const canvas=stage.firstChild, ctx=canvas.getContext('2d');
-  const beast=bestiary[index], sheet=new Image();
-  canvas.setAttribute('aria-label',beast.name);
-  bestiary.forEach(({name},i)=>{
-    const pick=button(name,()=>navigate('animation','bestiary',i+1));
+  const beast=katanaut[index], sheet=new Image();
+  canvas.setAttribute('aria-label',localize(beast.ru,beast.en));
+  katanaut.forEach(({ru,en},i)=>{
+    const name=localize(ru,en);
+    const pick=button(name,()=>navigate('animation','katanaut',i+1));
     pick.setAttribute('aria-pressed',String(i===index));
     roster.append(pick);
   });
+  // Keep the pivot fixed across all actions, including wide attack frames.
+  const visible=beast.frames.filter(f=>f[2]>1);
+  const minX=Math.min(...visible.map(f=>f[4])), maxX=Math.max(...visible.map(f=>f[4]+f[2]));
+  const minY=Math.min(...visible.map(f=>f[5])), maxY=Math.max(...visible.map(f=>f[5]+f[3]));
+  const first=visible[0], center=first[4]+first[2]/2, floor=first[5]+first[3];
+  canvas.height=Math.ceil(Math.max((floor-minY+4)/.79,(maxY-floor+3)/.21,(maxX-minX+8)*.72));
+  canvas.width=Math.ceil(canvas.height/.72);
+  const left=Math.round(Math.max(maxX-canvas.width+3,Math.min(minX-3,center-canvas.width/2)));
+  const top=floor-Math.round(canvas.height*.79);
   const counter=document.createElement('span');
   let frame=0, clip=0, clock, playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   const toggle=button('',()=>{playing=!playing;sync()});
   function draw(){
-    const [,start,count]=beast.clips[clip], n=start+frame;
-    ctx.clearRect(0,0,140,112);
-    if(sheet.naturalWidth) ctx.drawImage(sheet,n%7*beast.w,Math.floor(n/7)*beast.h,beast.w,beast.h,(140-beast.w)/2,index===0?-8:3,beast.w,beast.h);
+    const [,,start,count]=beast.clips[clip], n=start+frame;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const [x,y,w,h,dx,dy]=beast.frames[n];
+    if(sheet.naturalWidth) ctx.drawImage(sheet,x,y,w,h,dx-left,dy-top,w,h);
     counter.textContent=localize('Кадр ','Frame ')+(frame+1)+' / '+count;
   }
   function advance(delta){
-    const count=beast.clips[clip][2];
+    const count=beast.clips[clip][3];
     frame=(frame+count+delta)%count;
     draw();
   }
   function sync(){
-    clearInterval(clock);timers.delete(clock);
+    clearTimeout(clock);timers.delete(clock);
+    clock=null;
     toggle.textContent=playing?localize('Пауза','Pause'):localize('Старт','Play');
-    if(playing && sheet.naturalWidth){
-      clock=setInterval(()=>advance(1),beast.clips[clip][3]);
+    if(playing && sheet.naturalWidth && beast.clips[clip][3]>1){
+      const duration=beast.frames[beast.clips[clip][2]+frame][6];
+      clock=setTimeout(()=>{frame=(frame+1)%beast.clips[clip][3];sync()},duration);
       timers.add(clock);
     }
     draw();
@@ -168,13 +176,25 @@ function showBestiary(grid,index) {
   controls.append(step(-1,localize('Предыдущий кадр','Previous frame')),toggle,step(1,localize('Следующий кадр','Next frame')),counter);
   function select(i){
     clip=i;frame=0;
-    Array.from(actions.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    controls.hidden=beast.clips[i][3]===1;
+    if(menu) menu.selectedIndex=i;
+    else Array.from(actions.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
     sync();
   }
-  beast.clips.forEach(([name],i)=>actions.append(button(name,()=>select(i))));
+  const menu=beast.clips.length>6?document.createElement('select'):null;
+  if(menu){
+    menu.setAttribute('aria-label',localize('Движение','Action'));
+    beast.clips.forEach(([ru,en],i)=>menu.add(new Option(localize(ru,en),i)));
+    menu.onchange=()=>select(menu.selectedIndex);
+    actions.append(menu);
+    for(const delta of [-1,1]){
+      const label=delta<0?localize('← Назад','← Previous'):localize('Далее →','Next →');
+      actions.append(button(label,()=>select((clip+delta+beast.clips.length)%beast.clips.length)));
+    }
+  }else beast.clips.forEach(([ru,en],i)=>actions.append(button(localize(ru,en),()=>select(i))));
   sheet.onload=()=>{if(box.isConnected)sync()};
   sheet.src=beast.sheet;
-  select(0);
+  select(index===0?6:0);
 }
 
 function navigate(key,project,index){
@@ -183,6 +203,10 @@ function navigate(key,project,index){
   restore();
 }
 function restore(){
+  if(location.hash.startsWith('#animation/bestiary')){
+    const num=location.hash.split('/')[2]==='2'?3:2;
+    history.replaceState(null,'','#animation/katanaut/'+num);
+  }
   languageLink.hash = location.hash;
   if(location.hash.startsWith('#characters/dnd')) history.replaceState(null,'',location.hash.replace('#characters/dnd','#series/dnd'));
   const [route,slug,position]=location.hash.slice(1).split('/');
@@ -201,7 +225,7 @@ function restore(){
     return;
   }
   const key=route;
-  const projects=key==='animation' ? [...sections[key],['bestiary',localize('Бестиарий Katanaut','Katanaut Bestiary'),bestiary]] : sections[key];
+  const projects=sections[key];
   const [id,title,works]=projects.find(project=>project[0]===slug)||projects[0];
   const requested=Number(position)-1;
   const index=Number.isInteger(requested)&&requested>=0&&requested<works.length?requested:0;
@@ -223,7 +247,7 @@ function restore(){
   timers.forEach(clearInterval);
   timers.clear();
   const grid=byId('works');
-  if(id==='bestiary'){
+  if(key==='animation' && id==='katanaut'){
     const entering=!grid.querySelector('.bestiary');
     showBestiary(grid,index);
     if(entering) byId('gallery').scrollIntoView({block:'start'});

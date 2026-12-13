@@ -312,3 +312,15 @@ header::after{background:linear-gradient(transparent 65%,var(--page-bg)),linear-
  .bestiary .beasts button{font-size:12px}
  .bestiary :is(.beasts,.sequences,.transport){margin:8px}
 }
+.bestiary .beasts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:12px}
+.bestiary .beasts button{flex:1 1 auto;text-align:center;padding:6px 10px;font-size:12px}
+.bestiary .arena{grid-area:2/1/4/2;background:linear-gradient(transparent 78%,#101521 79%),radial-gradient(ellipse at 50% 62%,#43536a,#192333 65%,#131926)}
+.bestiary .sequences select{grid-column:1/-1;width:100%;min-width:0;background:#30291f;color:var(--gold);border:1px solid var(--gold);font:16px system-ui;padding:10px}
+.bestiary .sequences button{font-size:14px}
+@media(max-width:740px){
+ .bestiary .arena{grid-area:auto}
+ .bestiary .beasts{margin:8px;gap:4px}
+ .bestiary .beasts button{padding:4px 6px;min-height:36px;font-size:11px}
+}
+
+.bestiary .transport[hidden]{visibility:hidden}
