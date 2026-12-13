@@ -129,7 +129,7 @@ header nav strong,main h2,footer strong{color:var(--gold)}
 
 .award-icon{
  position:relative;flex:none;width:72px;height:72px;isolation:isolate;
- background:var(--award-bg,transparent);
+ --award-bg:#1f2631;
 }
 .award-halo{
  position:absolute;inset:-20%;overflow:hidden;pointer-events:none;
@@ -148,7 +148,7 @@ header nav strong,main h2,footer strong{color:var(--gold)}
  background:conic-gradient(var(--dim),#ffb84e00 6%,var(--dim) 10%,var(--light) 26%,var(--dim) 35%,var(--light) 40%,var(--dim) 60%,var(--light) 82%,var(--dim));
 }
 .milestones .badges .award-icon img{
- display:block;position:relative;background:transparent;
+ display:block;position:relative;background:var(--award-bg);
  box-shadow:0 0 2px 1px #ffb84e99,0 0 16px 1px #ffb84e66;
 }
 @keyframes award-spin{to{transform:rotate(1turn)}}
