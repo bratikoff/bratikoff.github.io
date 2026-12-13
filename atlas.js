@@ -29,7 +29,7 @@ const sections = {
   models: [['project-b','',[[localize('Деревянная церковь','Wooden church'),'church.glb'],[localize('Повозка','Wagon'),'wagon.glb'],[localize('Дом','House'),'house.glb']]]],
   fanart: [['works','',[[localize('Рука на рукояти меча','Hand on a sword hilt'),'fan-2024-8.png'],[localize('Крылатый всадник','Winged rider'),'fan-2024-4.png'],[localize('Отряд на закате','Squad at sunset'),'fan-2024-5.png'],[localize('Воин на троне','Warrior on the throne'),'fan-2023-7.png']]]],
   series: [
-    ['arcana',localize('Избранное','Featured'),[[localize('Сила','Strength'),'tarot-08.png'],[localize('Смерть','Death'),'tarot-13.png'],[localize('Дьявол','The Devil'),'tarot-15.png'],[localize('Башня','The Tower'),'tarot-16.png'],[localize('Звезда','The Star'),'tarot-17.png'],[localize('Суд','Judgement'),'tarot-20.png']]],
+    ['arcana',localize('Старшие арканы','Major Arcana'),[[localize('Сила','Strength'),'tarot-08.png'],[localize('Смерть','Death'),'tarot-13.png'],[localize('Дьявол','The Devil'),'tarot-15.png'],[localize('Башня','The Tower'),'tarot-16.png'],[localize('Звезда','The Star'),'tarot-17.png'],[localize('Суд','Judgement'),'tarot-20.png']]],
     ['dnd','D&D', [[localize('Рыцарь со щитом','Knight with a shield'),'dnd-213.png'],[localize('Бромгар','Bromgar'),'bromgar.png'],[localize('Персонаж при свечах','Figure by candlelight'),'dnd-123.png']]]
   ]
 };
