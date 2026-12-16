@@ -352,10 +352,22 @@ header::after{background:linear-gradient(transparent 65%,var(--page-bg)),linear-
  .bestiary .sequences,.bestiary .transport{margin:8px;gap:5px}
 }
 
-.featured-player .beasts{grid-template-columns:repeat(5,minmax(0,1fr))}
+#gallery[data-section=characters] #works:has(figure:nth-child(6) img[src="soldier-art.png"]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#gallery[data-section=fanart] #works{grid-template-columns:44fr 56fr}
+#gallery[data-section=fanart] #works figure:nth-child(2){grid-row:span 3;aspect-ratio:auto;position:relative}
+#gallery[data-section=fanart] #works figure:nth-child(2) .media{position:absolute;inset:0}
+#gallery[data-section=fanart] #works figure:nth-child(2) .enlarge img{object-fit:contain}
+@media(max-width:650px){
+ #gallery[data-section=characters] #works:has(figure:nth-child(6) img[src="soldier-art.png"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gallery[data-section=fanart] #works{grid-template-columns:1fr}
+ #gallery[data-section=fanart] #works figure:nth-child(2){grid-row:auto;aspect-ratio:1000/2150}
+}
 
 @media(max-width:740px){
+ .featured-player .beasts{grid-template-columns:repeat(3,minmax(0,1fr))}
  .featured-player .beasts button:first-child{grid-row:auto}
  .featured-player .beasts button:first-child canvas{width:38px}
  .featured-player .beasts button{font-size:clamp(9px,2.4vw,12px);hyphens:auto}
 }
+
+#works img[src="soldier-art.png"]{transform:translateY(-11%) scale(1.5)}

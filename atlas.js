@@ -9,7 +9,7 @@ const sections = {
   releases: steamGames.map(([slug,title,app])=>[slug,title,[1,2,3].map(n=>[title+localize(' — скриншот ',' — screenshot ')+n,'steam-'+app+'-'+n+'.jpg'])]),
   characters: [
 
-    ['games',localize('Избранное','Featured'),[[localize('Девушка с гаечным ключом','Mechanic with a wrench'),'mechanic.png'],[localize('Волколак','Werewolf'),'volkolak.png'],[localize('Гоблин','Goblin'),'goblin.png'],[localize('Рыцарь с собакой','Knight with a dog'),'knight.png']]],
+    ['games',localize('Избранное','Featured'),[[localize('Девушка с гаечным ключом','Mechanic with a wrench'),'mechanic.png'],[localize('Волколак','Werewolf'),'volkolak.png'],[localize('Гоблин','Goblin'),'goblin.png'],[localize('Рыцарь с собакой','Knight with a dog'),'knight.png'],[localize('Некромант','Necromancer'),'necromancer-art.png'],[localize('Солдат','Soldier'),'soldier-art.png']]],
     ['katanaut','Katanaut',[
       ['Syringe NPC','kat-syringe.png'],['Witch','kat-witch.png'],
       ['Limbhooker','kat-limbhooker.png']
@@ -26,7 +26,7 @@ const sections = {
   ],
   maps: [['worlds',localize('Избранное','Featured'),[[localize('Город в дельте реки','River delta city'),'river-map.png'],['Map of the Dead World','dead-world.png'],['Other Miami','miami.png'],['Pixel Cities in the Middle Ages','qed9vz.jpg']]]],
   models: [['project-b','',[[localize('Деревянная церковь','Wooden church'),'church.glb'],[localize('Повозка','Wagon'),'wagon.glb'],[localize('Дом','House'),'house.glb']]]],
-  fanart: [['works','',[[localize('Рука на рукояти меча','Hand on a sword hilt'),'fan-2024-8.png'],[localize('Крылатый всадник','Winged rider'),'fan-2024-4.png'],[localize('Отряд на закате','Squad at sunset'),'fan-2024-5.png'],[localize('Воин на троне','Warrior on the throne'),'fan-2023-7.png']]]],
+  fanart: [['works','',[[localize('Рука на рукояти меча','Hand on a sword hilt'),'fan-2024-8.png'],[localize('Дракон','Dragon'),'dragon-fire.png'],[localize('Крылатый всадник','Winged rider'),'fan-2024-4.png'],[localize('Отряд на закате','Squad at sunset'),'fan-2024-5.png'],[localize('Воин на троне','Warrior on the throne'),'fan-2023-7.png']]]],
   series: [
     ['arcana',localize('Старшие арканы','Major Arcana'),[[localize('Сила','Strength'),'tarot-08.png'],[localize('Смерть','Death'),'tarot-13.png'],[localize('Дьявол','The Devil'),'tarot-15.png'],[localize('Башня','The Tower'),'tarot-16.png'],[localize('Звезда','The Star'),'tarot-17.png'],[localize('Суд','Judgement'),'tarot-20.png']]],
     ['dnd','D&D', [[localize('Рыцарь со щитом','Knight with a shield'),'dnd-213.png'],[localize('Бромгар','Bromgar'),'bromgar.png'],[localize('Персонаж при свечах','Figure by candlelight'),'dnd-123.png']]]
@@ -117,9 +117,9 @@ function makeCard([label,file,frames]){
 
 
 function showBestiary(grid,index,group,items) {
-  const single=group==='x', route='#animation/'+group;
+  const isFeatured=group==='x', route='#animation/'+group;
   const box=document.createElement('div');
-  box.className=single?'bestiary featured-player':'bestiary';
+  box.className=isFeatured?'bestiary featured-player':'bestiary';
   box.innerHTML='<div class="beasts"></div><div class="arena"><canvas width="140" height="112"></canvas></div><div class="sequences"></div><div class="transport"></div>';
   grid.replaceChildren(box);
   const [roster,stage,actions,controls]=box.children;
@@ -164,24 +164,24 @@ function showBestiary(grid,index,group,items) {
     const visible=beast.clips.flatMap(([, , start,count])=>beast.frames.slice(start,start+count)).filter(f=>f[2]>1);
     const minX=Math.min(...visible.map(f=>f[4])), maxX=Math.max(...visible.map(f=>f[4]+f[2]));
     const minY=Math.min(...visible.map(f=>f[5])), maxY=Math.max(...visible.map(f=>f[5]+f[3]));
-    const first=visible[0], center=first[4]+first[2]/2, floor=single?maxY:first[5]+first[3];
+    const first=visible[0], center=first[4]+first[2]/2, floor=first[5]+first[3];
     // Match idle silhouettes, keeping a common pixel scale within each size class.
-    const reference=single?first[3]:first[3]<=70?68:first[3]<=110?100:first[3];
-    const targetHeight=reference/(single ? 0.54 : 0.5);
+    const reference=first[3]<=70?68:first[3]<=110?100:first[3];
+    const targetHeight=beast.height ?? reference*2;
     canvas.height=Math.ceil(Math.max(targetHeight,maxY-minY+8,(maxX-minX+8)*.72));
     canvas.width=Math.ceil(canvas.height/.72);
     left=Math.round(Math.max(maxX-canvas.width+3,Math.min(minX-3,center-canvas.width/2)));
-    const desiredTop=single?(minY+maxY-canvas.height)/2:floor-canvas.height*.8;
+    const desiredTop=floor-canvas.height*(isFeatured ? .78 : .8);
     top=Math.round(Math.max(maxY-canvas.height+4,Math.min(minY-4,desiredTop)));
 
-    if(!single)menu.replaceChildren(...beast.clips.map(([ru,en],j)=>new Option(localize(ru,en),j)));
+    menu.replaceChildren(...beast.clips.map(([ru,en],j)=>new Option(localize(ru,en),j)));
     select(0);
   }
   function select(i){
     clip=i;frame=0;
-    menu.selectedIndex=single?index:i;
+    menu.selectedIndex=i;
     const [ru,en,,count]=beast.clips[i];
-    current.textContent=single?'0'+(index+1)+' / 0'+items.length:localize(ru,en);
+    current.textContent=localize(ru,en);
     progress.max=count-1;
     sync();
   }
@@ -229,19 +229,14 @@ function showBestiary(grid,index,group,items) {
   controls.append(progress,step(-1,localize('Предыдущий кадр','Previous frame')),toggle,step(1,localize('Следующий кадр','Next frame')),counter);
   const menu=document.createElement('select');
   menu.setAttribute('aria-label',localize('Движение','Action'));
-  if(single){
-    menu.setAttribute('aria-label',localize('Персонаж','Character'));
-    items.forEach(({ru,en},i)=>menu.add(new Option(localize(ru,en),i)));
-  }
   function manual(i){
-    if(single)return navigate('animation',group,i+1);
     all=false;select(i);
   }
   menu.onchange=()=>manual(menu.selectedIndex);
   actions.append(mode,menu);
   for(const delta of [-1,1]){
     const label=delta<0?localize('← Назад','← Previous'):localize('Далее →','Next →');
-    actions.append(button(label,()=>manual(single?(index+delta+items.length)%items.length:(clip+delta+beast.clips.length)%beast.clips.length)));
+    actions.append(button(label,()=>manual((clip+delta+beast.clips.length)%beast.clips.length)));
   }
   loadCharacter(index);
 }
