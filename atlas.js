@@ -41,7 +41,7 @@ for(const node of nodes){
   node.dataset.label=node.textContent;
   const count=sections[key].reduce((total,project)=>total+project[2].length,0);
   const icon=new Image();
-  icon.src='skill-'+key+'.png';icon.alt='';
+  icon.src='skill-'+key+'.png?v=icons2';icon.alt='';
   const name=document.createElement('span');name.textContent=node.dataset.label;
   const amount=document.createElement('small');
   amount.textContent=count+' '+(english ? (count===1?'work':'works') : ({one:'работа',few:'работы'}[workPlural.select(count)]||'работ'));
